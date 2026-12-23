@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security+ Comeback Plan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.5; padding: 20px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 2rem; color: #38bdf8; margin-bottom: 6px; }
+  .sub { color: #94a3b8; margin-bottom: 20px; }
+  .card { background: #1e293b; border-radius: 14px; padding: 18px; margin-bottom: 18px; border: 1px solid #334155; }
+  .card h2 { font-size: 1.15rem; color: #f8fafc; margin-bottom: 12px; }
+  .quote { font-size: 1.05rem; color: #fbbf24; text-align: center; padding: 14px; }
+  .bar { background: #334155; border-radius: 999px; height: 18px; overflow: hidden; margin: 10px 0 6px; }
+  .fill { background: linear-gradient(90deg, #22c55e, #38bdf8); height: 100%; width: 0%; transition: width .4s; }
+  .pct { text-align: right; color: #94a3b8; font-size: .9rem; }
+  label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 6px; border-bottom: 1px solid #334155; cursor: pointer; }
+  label:last-child { border-bottom: none; }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: #22c55e; margin-top: 2px; flex-shrink: 0; }
+  label.done span { text-decoration: line-through; color: #64748b; }
+  .tag { display: inline-block; background: #0ea5e9; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: .75rem; margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+  th { color: #38bdf8; }
+  .btn { background: #ef4444; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Security+: the comeback plan</h1>
+  <p class="sub">First try: 523. Goal: 750. One small step every day.</p>
+
+  <div class="card quote" id="quote"></div>
+
+  <div class="card">
+    <h2>Your progress</h2>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+
+  <div class="card">
+    <h2>Week 1: weak domains</h2>
+    <div id="w1"></div>
+  </div>
+  <div class="card">
+    <h2>Week 2: more practice</h2>
+    <div id="w2"></div>
+  </div>
+  <div class="card">
+    <h2>Week 3: concepts, threats, vulnerabilities</h2>
+    <div id="w3"></div>
+  </div>
+  <div class="card">
+    <h2>Week 4: architecture, operations, program management</h2>
+    <div id="w4"></div>
+  </div>
+  <div class="card">
+    <h2>Week 5: practice exams only</h2>
+    <div id="w5"></div>
+  </div>
+
+  <div class="card">
+    <h2>Find hands-on work</h2>
+    <div id="work"></div>
+  </div>
+
+  <div class="card">
+    <h2>Weekly schedule</h2>
+    <table>
+      <tr><th>Day</th><th>When</th><th>What</th></tr>
+      <tr><td>Sat to Wed</td><td>3 PM to 9 PM</td><td>1 video + 30 questions</td></tr>
+      <tr><td>Thursday</td><td>Day off</td><td>2 blocks + timed practice exam</td></tr>
+      <tr><td>Friday</td><td>Day off</td><td>Review mistakes, call companies</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>5 rules against distractions</h2>
+    <p>1. Phone in another room.<br>2. 45 minutes study, 10 minutes break.<br>3. Videos and questions, not long reading.<br>4. Write one line on why each wrong answer was wrong.<br>5. Same hour every day.</p>
+  </div>
+
+  <button class="btn" onclick="resetAll()">Reset all</button>
+</div>
+
+<script>
+var quotes = [
+  "You did not fail. You found where to improve.",
+  "2 hours a day beats 8 hours once a month.",
+  "Every question you get wrong now is a point you win on exam day.",
+  "Phone away. 45 minutes. You can do this.",
+  "Today's study is tomorrow's job."
+];
+
+var sections = {
+  w1: ["Open the 523 score report", "List my 3 weakest domains", "Watch videos on weakest domain 1", "Watch videos on weakest domain 2", "Watch videos on weakest domain 3"],
+  w2: ["100 practice questions on weak domains", "Review every wrong answer", "Score 70% or more on a practice set"],
+  w3: ["General security concepts: videos", "Threats and vulnerabilities: videos", "Timed practice exam 1", "Review the exam mistakes"],
+  w4: ["Security architecture: videos", "Security operations: videos", "Security program management: videos", "Timed practice exam 2", "Review the exam mistakes"],
+  w5: ["Practice exam: score 800 or more", "Second practice exam: score 800 or more", "Book the real exam", "Pass Security+"],
+  work: ["Call HCC North Forest Campus: 713-718-5868", "Visit HCC and ask for career services", "Send the email to 5 small companies", "Search Google Maps: low voltage contractor Houston", "Search Indeed: cabling technician, help desk intern"]
+};
+
+var saved = JSON.parse(localStorage.getItem("secplus") || "{}");
+
+function render() {
+  Object.keys(sections).forEach(function (key) {
+    var box = document.getElementById(key);
+    box.innerHTML = "";
+    sections[key].forEach(function (text, i) {
+      var id = key + i;
+      var label = document.createElement("label");
+      if (saved[id]) label.className = "done";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!saved[id];
+      cb.onchange = function () {
+        saved[id] = cb.checked;
+        localStorage.setItem("secplus", JSON.stringify(saved));
+        render();
+      };
+      var span = document.createElement("span");
+      span.textContent = text;
+      label.appendChild(cb);
+      label.appendChild(span);
+      box.appendChild(label);
+    });
+  });
+  updateBar();
+}
+
+function updateBar() {
+  var total = 0, done = 0;
+  Object.keys(sections).forEach(function (key) {
+    sections[key].forEach(function (t, i) {
+      total++;
+      if (saved[key + i]) done++;
+    });
+  });
+  var p = Math.round((done / total) * 100);
+  document.getElementById("fill").style.width = p + "%";
+  document.getElementById("pct").textContent = done + " of " + total + " done (" + p + "%)";
+}
+
+function resetAll() {
+  if (confirm("Reset all checkmarks?")) {
+    saved = {};
+    localStorage.removeItem("secplus");
+    render();
+  }
+}
+
+document.getElementById("quote").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+render();
+</script>
+</body>
+</html>
